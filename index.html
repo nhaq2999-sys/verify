@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Deadline to Verify Your Pi-Avoid losing your hardly earned Pi</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pi-purple:#5a1780;       /* Pi dark purple */
+    --pi-purple-2:#8746b4;     /* Pi light */
+    --pi-green:#1fb57a;        /* green for completed */
+    --muted: #666;
+    --bg: #fff;
+    --card-bg: #faf7ff;
+    --check-bg: #f3fff6;
+  }
+  *{box-sizing:border-box;font-family:"Roboto",system-ui,-apple-system,"Segoe UI",Arial; margin:0;padding:0}
+  body{
+    background:#ffffff;
+    color:rgba(29,29,31,0.9);
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:40px;
+  }
+
+  /* Topbar */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 14px;
+    background: linear-gradient(90deg,var(--pi-purple),var(--pi-purple-2));
+    color:#fff;
+    box-shadow:0 3px 12px rgba(0,0,0,0.06);
+    position:sticky; top:0; z-index:10;
+  }
+  .topbar .left{display:flex; gap:10px; align-items:center}
+  .pi-badge{
+    width:36px; height:36px; border-radius:8px; background:#fff3; display:flex; align-items:center; justify-content:center;
+    font-weight:700; color:var(--pi-purple); font-size:18px;
+  }
+  .balance { font-weight:700; font-size:18px; letter-spacing:0.6px }
+  .topbar .right{font-size:14px; opacity:0.95}
+
+  /* container */
+  .container{ width:92%; max-width:640px; margin:20px auto; }
+
+  /* Deadline card */
+  .deadline-card{
+    border-radius:12px;
+    border: 2px solid rgba(90,23,128,0.08);
+    background: linear-gradient(180deg, #fbf8ff, #fff);
+    padding:18px;
+    text-align:center;
+    box-shadow:0 6px 20px rgba(16,24,40,0.04);
+  }
+  .deadline-title{ font-weight:700; color:var(--pi-purple); font-size:16px; margin-bottom:10px }
+  .deadline-box{
+    border-radius:10px;
+    padding:18px;
+    background: linear-gradient(180deg, rgba(138,88,176,0.06), rgba(138,88,176,0.03));
+    border:1px solid rgba(90,23,128,0.06);
+    margin:0 auto 14px auto;
+    max-width:100%;
+  }
+  .time-large{ font-size:28px; font-weight:800; color:rgba(90,23,128,0.95); letter-spacing:1px }
+  .sub-text{ color:var(--muted); font-size:13px; margin-top:10px }
+
+  .refresh {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    color:var(--pi-purple);
+    font-size:13px;
+    margin-top:8px;
+    cursor:pointer;
+  }
+
+  /* Checklist */
+  .checklist { margin-top:18px; }
+  .step {
+    border-radius:12px;
+    border:2px solid #cfefe1;
+    background:linear-gradient(180deg,#f8fffb,#ffffff);
+    padding:14px;
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    margin-bottom:12px;
+  }
+  .step .num{
+    min-width:36px; height:36px; border-radius:50%; border:2px solid var(--pi-green); color:var(--pi-green);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px;
+    background:#fff;
+  }
+  .step .content{flex:1}
+  .step .title{ font-weight:700; color:var(--pi-green); font-size:15px }
+  .step .desc{ color:var(--muted); font-size:13px; margin-top:6px }
+
+  /* Completed label */
+  .completed { color:var(--pi-green); font-weight:700; font-size:13px; padding-left:8px; }
+
+  /* small note */
+  .note { margin-top:10px; font-size:13px; color:var(--muted); text-align:left }
+
+  /* responsive */
+  @media (max-width:420px){
+    .time-large{font-size:24px}
+    .topbar{padding:10px}
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="left">
+      <div class="pi-badge">π</div>
+      <div>
+        <div class="balance">625.<span style="font-weight:600">85161</span> π</div>
+        <div style="font-size:12px;opacity:0.9">EN ▾</div>
+      </div>
+    </div>
+    <div class="right">⚙︎ • Refresh</div>
+  </div>
+
+  <div class="container">
+    <!-- Deadline card -->
+    <div class="deadline-card" role="region" aria-label="Deadline to verify">
+      <div class="deadline-title">Deadline to Verify Your Pi</div>
+
+      <div class="deadline-box" id="deadlineBox">
+        <div style="font-size:13px;color:rgba(90,23,128,0.7);margin-bottom:8px">Please complete verification before deadline</div>
+        <div class="time-large" id="countdown">04:00:00</div>
+        <div class="sub-text">Your timer is paused due to waiting for KYC update in some cases. Please ensure KYC & wallet setup.</div>
+
+        <div class="refresh" onclick="resetTimer()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="vertical-align:middle">
+            <path d="M21 12a9 9 0 1 0-2.14 5.66" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M21 3v6h-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span>Reset</span>
+        </div>
+      </div>
+
+      <div class="note" style="margin-top:12px">
+        <strong>Note:</strong> Timer displays hours remaining to complete verification. If it reaches zero you may need to re-check KYC status.
+      </div>
+    </div>
+
+    <!-- Mainnet checklist -->
+    <h3 style="margin:18px 0 8px 0; font-size:20px; color:rgba(29,29,31,0.95)">Mainnet Checklist</h3>
+    <p style="color:var(--muted); font-size:14px; margin-bottom:10px">Follow these steps to prepare for the transfer of your Pi mobile balance to the Mainnet.</p>
+
+    <div class="checklist">
+      <div class="step">
+        <div class="num">1</div>
+        <div class="content">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="title">Download Pi Browser App</div>
+            <div class="completed">Completed</div>
+          </div>
+          <div class="desc">Download the Pi Browser from App Store / Google Play. Create a non-custodial Pi Wallet and verify KYC there.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="num">2</div>
+        <div class="content">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="title">Create a Pi Wallet</div>
+            <div class="completed">Completed</div>
+          </div>
+          <div class="desc">The Pi Wallet stores your Pi on the Pi blockchain. Access it via the Pi Browser and note your wallet address.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="num">3</div>
+        <div class="content">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="title">Confirm your Pi Wallet</div>
+            <div class="completed">Completed</div>
+          </div>
+          <div class="desc">Confirm that your Mainnet balance will be transferred to your Pi Wallet address. Ensure KYC is done.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+  // Countdown starting at 4 hours (in seconds)
+  let startSeconds = 4 * 3600;
+  let remaining = startSeconds;
+  const el = document.getElementById('countdown');
+
+  function formatTime(s){
+    const h = Math.floor(s / 3600).toString().padStart(2,'0');
+    const m = Math.floor((s % 3600) / 60).toString().padStart(2,'0');
+    const sec = Math.floor(s % 60).toString().padStart(2,'0');
+    return `${h}:${m}:${sec}`;
+  }
+
+  function tick(){
+    if (remaining > 0) {
+      remaining--;
+      el.textContent = formatTime(remaining);
+    } else {
+      el.textContent = "00:00:00";
+      // optionally display expired state
+      document.getElementById('deadlineBox').style.opacity = 0.85;
+    }
+  }
+
+  // start immediately and then every second
+  el.textContent = formatTime(remaining);
+  const intervalId = setInterval(tick, 1000);
+
+  // Reset timer when user clicks Reset (refresh icon)
+  function resetTimer(){
+    remaining = startSeconds;
+    el.textContent = formatTime(remaining);
+  }
+
+  // Expose for debugging
+  window.__verifyTimer = { reset: resetTimer, getRemaining: ()=>remaining };
+</script>
+</body>
+</html>
